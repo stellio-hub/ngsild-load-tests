@@ -24,9 +24,7 @@ const attributesFragment = new SharedArray('update attributes fragment', functio
     return JSON.parse(open('../data/update_attributes_fragment.json')).attributes;
 });
 
-export function generateRandomAttributesFragment() {
-    var now = new Date();
-    var date = now.toISOString();
+export function generateRandomAttributesFragment(date) {
     var value = Math.random() * 100;
     const attributes = Object.assign({}, attributesFragment[0]);
 
@@ -75,10 +73,12 @@ export function setup() {
     }
     createEntitiesInBatches(entitiesToCreate, setupBatchSize, setupBatchConcurrency);
 
+    // one second between two instances: Stellio keeps only one instance of an attribute per observedAt
+    const historyStart = Date.now() - initialNumberOfInstances * 1000;
     let updateRequests = [];
     for (const entityId of createdEntitiesIds) {
         for (let i = 0; i < initialNumberOfInstances; i++) {
-            const attributes = generateRandomAttributesFragment();
+            const attributes = generateRandomAttributesFragment(new Date(historyStart + i * 1000).toISOString());
             updateRequests.push(buildUpdateAttributesRequest(entityId, attributes));
         }
     }
